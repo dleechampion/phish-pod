@@ -121,48 +121,13 @@
     cursor:pointer;
   }
   .center.pressed{background:linear-gradient(180deg,#e9eaec,#dcdde0)}
-  .dymo{
-    position:absolute;left:-6px;right:-6px;bottom:9px;pointer-events:none;
-    transform:rotate(-.6deg);
-    height:22px;padding:0 13px;display:flex;align-items:center;justify-content:center;white-space:nowrap;
-    border-radius:1.5px 2px 2px 1.5px;
-    background:
-      linear-gradient(180deg,rgba(255,255,255,.32) 0%,rgba(255,255,255,.08) 22%,rgba(255,255,255,0) 40%,rgba(0,0,0,.06) 78%,rgba(0,0,0,.22) 100%),
-      repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,rgba(0,0,0,.03) 1px 2px),
-      linear-gradient(90deg,#b40f22,#c8142a 30%,#c3132a 70%,#ad0e20);
-    box-shadow:
-      0 1px 0 rgba(0,0,0,.18),
-      0 1.5px 2px rgba(0,0,0,.22),
-      inset 0 0 0 .5px rgba(80,0,8,.45),
-      inset 0 1px 0 rgba(255,255,255,.25);
-    font:700 11.5px/1 "Arial Narrow","Helvetica Neue",Arial,sans-serif;font-stretch:condensed;
-    text-transform:uppercase;letter-spacing:.17em;
-  }
-  .dymo:before{ /* specular streak on the plastic */
-    content:"";position:absolute;left:4px;right:30%;top:2px;height:3px;border-radius:2px;
-    background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.4) 30%,rgba(255,255,255,.12) 80%,rgba(255,255,255,0));
-  }
-  .dymo:after{ /* tape wrapping around both sides of the case */
-    content:"";position:absolute;inset:0;
-    background:linear-gradient(90deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.18) 14px,rgba(0,0,0,0) 30px,rgba(0,0,0,0) calc(100% - 30px),rgba(0,0,0,.18) calc(100% - 14px),rgba(0,0,0,.5) 100%);
-  }
-  .tapeclip{position:absolute;inset:0;border-radius:36px;overflow:hidden;pointer-events:none;z-index:2}
-  .dymo i{
-    font-style:normal;display:inline-block;position:relative;
-    color:#fbe9ea;
-    text-shadow:
-      0 -.6px 0 rgba(255,255,255,.55),
-      0 .8px .4px rgba(70,0,8,.7),
-      0 0 .6px rgba(255,255,255,.5);
-  }
-  .dymo i.sp{width:.55em}
   .shroom{
-    position:absolute;left:18px;bottom:38px;width:56px;height:56px;z-index:3;cursor:pointer;
-    transform:rotate(-12deg);filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.35));transition:transform .12s;
-    border:0;padding:0;background:none;
+    position:absolute;left:14px;bottom:14px;width:74px;height:74px;z-index:3;cursor:pointer;
+    border:0;padding:0;background:none;transform:rotate(-10deg);transition:transform .15s;
+    filter:drop-shadow(0 .5px 0 rgba(0,0,0,.25)) drop-shadow(0 2px 2.5px rgba(0,0,0,.28));
   }
-  .shroom:active,.shroom.on{transform:rotate(-12deg) scale(.92)}
-  .shroom svg{display:block;width:100%;height:100%}
+  .shroom:active,.shroom.on{transform:rotate(-10deg) scale(.92)}
+  .shroom svg{display:block;width:100%;height:100%;overflow:visible}
   .trip{position:fixed;inset:0;width:100vw;height:100vh;z-index:100;display:none;background:#000;opacity:0;transition:opacity .5s;cursor:pointer;touch-action:none}
   .trip.show{display:block}
   .trip.vis{opacity:1}
@@ -181,23 +146,64 @@
       <div class="center" id="center"></div>
     </div>
     <button class="shroom" id="shroom" aria-label="Visualizer">
-      <svg viewBox="0 0 64 64">
+      <svg viewBox="0 0 100 100">
         <defs>
-          <radialGradient id="cap" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#ff5a4a"/><stop offset=".7" stop-color="#d81e24"/><stop offset="1" stop-color="#9c0f16"/></radialGradient>
-          <linearGradient id="stem" x1="0" x2="1"><stop offset="0" stop-color="#fff7e6"/><stop offset="1" stop-color="#e6d6b4"/></linearGradient>
+          <radialGradient id="capg" cx="50%" cy="95%" r="95%">
+            <stop offset="0" stop-color="#ffe14d"/><stop offset=".22" stop-color="#ff8a1f"/><stop offset=".4" stop-color="#ff2d7a"/>
+            <stop offset=".58" stop-color="#a23cff"/><stop offset=".76" stop-color="#2f6bff"/><stop offset=".9" stop-color="#14d6c4"/><stop offset="1" stop-color="#7dff5a"/>
+          </radialGradient>
+          <linearGradient id="stemg" x1="0" x2="1"><stop offset="0" stop-color="#fff4d6"/><stop offset=".55" stop-color="#ffd9f3"/><stop offset="1" stop-color="#c9b6ff"/></linearGradient>
+          <linearGradient id="holo" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff7ad9" stop-opacity="0"/><stop offset=".35" stop-color="#7afcff" stop-opacity=".9"/>
+            <stop offset=".5" stop-color="#fff7a8" stop-opacity="1"/><stop offset=".65" stop-color="#b48bff" stop-opacity=".9"/><stop offset="1" stop-color="#ff7ad9" stop-opacity="0"/>
+          </linearGradient>
+          <path id="cut" d="M14 52 C12 28 30 12 50 12 C70 12 88 28 86 52 C86 58 80 60 70 60 L64 60 C66 70 67 80 62 86 C57 92 43 92 38 86 C33 80 34 70 36 60 L30 60 C20 60 14 58 14 52 Z"/>
+          <clipPath id="sclip"><use href="#cut"/><circle cx="16" cy="22" r="6"/><circle cx="86" cy="76" r="5"/></clipPath>
         </defs>
-        <g stroke="#fff" stroke-width="7" stroke-linejoin="round" fill="#fff">
-          <path d="M6 32 C6 14 18 5 32 5 C46 5 58 14 58 32 C58 36 54 37 46 37 L44 37 C45 44 46 52 42 57 C38 61 26 61 22 57 C18 52 19 44 20 37 L18 37 C10 37 6 36 6 32 Z"/>
+        <!-- white vinyl die-cut border -->
+        <g fill="#fff" stroke="#fff" stroke-width="11" stroke-linejoin="round">
+          <use href="#cut"/><circle cx="16" cy="22" r="6"/><circle cx="86" cy="76" r="5"/>
         </g>
-        <path d="M22 36 C20 44 19 52 23 56 C27 59 37 59 41 56 C45 52 44 44 42 36 Z" fill="url(#stem)" stroke="#a88f62" stroke-width="1.5"/>
-        <path d="M6 32 C6 14 18 5 32 5 C46 5 58 14 58 32 C58 36 54 37 46 37 L18 37 C10 37 6 36 6 32 Z" fill="url(#cap)" stroke="#7a0a10" stroke-width="1.5"/>
-        <g fill="#fff">
-          <ellipse cx="22" cy="17" rx="5" ry="4"/><ellipse cx="38" cy="13" rx="4" ry="3.2"/><ellipse cx="47" cy="25" rx="4.5" ry="3.6"/><ellipse cx="31" cy="26" rx="3.6" ry="3"/><ellipse cx="14" cy="29" rx="3" ry="2.5"/>
+        <g fill="none" stroke="#e4e4e8" stroke-width=".8" opacity=".9">
+          <use href="#cut" transform="translate(0 0)" style="stroke-width:12.5;stroke:#d9d9de;opacity:.35"/>
         </g>
-        <path d="M14 14 C20 8 30 6 38 8" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+        <g fill="#fff"><use href="#cut"/><circle cx="16" cy="22" r="6"/><circle cx="86" cy="76" r="5"/></g>
+        <!-- stem -->
+        <path d="M37 58 C35 70 34 80 39 85 C44 90 56 90 61 85 C66 80 65 70 63 58 Z" fill="url(#stemg)" stroke="#4a1f6e" stroke-width="2"/>
+        <path d="M42 64 q3 10 1 18 M50 64 q2 11 0 19 M57 64 q-1 10 -1 18" fill="none" stroke="#b07ad8" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>
+        <!-- cap -->
+        <path d="M14 52 C12 28 30 12 50 12 C70 12 88 28 86 52 C86 58 80 60 70 60 L30 60 C20 60 14 58 14 52 Z" fill="url(#capg)" stroke="#3a1258" stroke-width="2.2"/>
+        <!-- psychedelic swirl bands -->
+        <g fill="none" stroke-linecap="round" opacity=".55">
+          <path d="M22 50 C22 34 34 22 50 22 C66 22 78 34 78 50" stroke="#fff3a0" stroke-width="2"/>
+          <path d="M30 51 C30 40 39 31 50 31 C61 31 70 40 70 51" stroke="#ffffff" stroke-width="1.6"/>
+          <path d="M38 52 C38 45 43 40 50 40 C57 40 62 45 62 52" stroke="#fff3a0" stroke-width="1.4"/>
+        </g>
+        <!-- spots -->
+        <g stroke="#3a1258" stroke-width="1.2">
+          <ellipse cx="32" cy="30" rx="5.5" ry="4.5" fill="#fff36a"/><ellipse cx="52" cy="20" rx="4.5" ry="3.6" fill="#7dffef"/>
+          <ellipse cx="70" cy="34" rx="5" ry="4" fill="#ff9be6"/><ellipse cx="22" cy="46" rx="3.6" ry="3" fill="#a6ff7a"/>
+          <ellipse cx="78" cy="49" rx="3.4" ry="2.8" fill="#fff36a"/><ellipse cx="50" cy="44" rx="3.2" ry="2.6" fill="#ffffff"/>
+        </g>
+        <!-- gills -->
+        <path d="M26 60 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0" fill="none" stroke="#3a1258" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- sparkles -->
+        <g fill="#ffd23f" stroke="#3a1258" stroke-width="1">
+          <path d="M16 15 l1.6 5 5 1.6 -5 1.6 -1.6 5 -1.6 -5 -5 -1.6 5 -1.6z" transform="translate(0 1) scale(1)" />
+          <path d="M86 70 l1.2 4 4 1.2 -4 1.2 -1.2 4 -1.2 -4 -4 -1.2 4 -1.2z" fill="#7dffef"/>
+        </g>
+        <!-- glossy laminate -->
+        <path d="M20 40 C22 26 34 16 48 15 C38 20 28 30 24 44 Z" fill="#fff" opacity=".55"/>
+        <!-- holographic shimmer sweeping across -->
+        <g clip-path="url(#sclip)" style="mix-blend-mode:soft-light">
+          <rect x="-100" y="-20" width="90" height="140" fill="url(#holo)" transform="rotate(20)">
+            <animateTransform attributeName="transform" type="translate" values="-20 0; 190 0" dur="3.2s" repeatCount="indefinite"/>
+          </rect>
+        </g>
+        <!-- lifted corner by the stem -->
+        <path d="M66 90 q6 -1 9 -6 q-2 7 -9 6z" fill="#f3f3f5" stroke="#d4d4da" stroke-width=".6"/>
       </svg>
     </button>
-    <div class="tapeclip"><div class="dymo" aria-label="RIP Poster Nutbag"><i style="top:-0.18px;transform:rotate(-1.1deg);opacity:0.96">R</i><i style="top:-0.43px;transform:rotate(0.1deg);opacity:0.92">I</i><i style="top:-0.44px;transform:rotate(0.0deg);opacity:0.88">P</i><i class="sp"></i><i style="top:-0.07px;transform:rotate(-1.4deg);opacity:0.89">P</i><i style="top:-0.08px;transform:rotate(1.0deg);opacity:0.89">o</i><i style="top:-0.28px;transform:rotate(0.4deg);opacity:0.99">s</i><i style="top:0.08px;transform:rotate(-0.3deg);opacity:1.00">t</i><i style="top:-0.45px;transform:rotate(1.1deg);opacity:0.91">e</i><i style="top:-0.36px;transform:rotate(-1.2deg);opacity:0.92">r</i><i class="sp"></i><i style="top:0.32px;transform:rotate(-1.0deg);opacity:0.95">N</i><i style="top:0.14px;transform:rotate(-0.4deg);opacity:0.95">u</i><i style="top:-0.44px;transform:rotate(-1.4deg);opacity:0.90">t</i><i style="top:0.18px;transform:rotate(-0.2deg);opacity:0.92">b</i><i style="top:0.09px;transform:rotate(-0.1deg);opacity:0.92">a</i><i style="top:0.29px;transform:rotate(0.6deg);opacity:0.91">g</i></div></div>
   </div>
 </div>
 <canvas class="trip" id="trip"></canvas>

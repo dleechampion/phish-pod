@@ -128,6 +128,12 @@
   }
   .shroom:active,.shroom.on{transform:rotate(-10deg) scale(.92)}
   .shroom svg{display:block;width:100%;height:100%;overflow:visible}
+  .stk{position:absolute;z-index:3;pointer-events:none;
+    filter:drop-shadow(0 .5px 0 rgba(0,0,0,.22)) drop-shadow(0 1.5px 2px rgba(0,0,0,.25))}
+  .stk svg{display:block;width:100%;height:100%;overflow:visible}
+  .stk.gc{right:18px;bottom:20px;width:46px;height:46px;transform:rotate(9deg)}
+  .stk.cac{left:12px;top:250px;width:42px;height:42px;transform:rotate(-8deg)}
+  .stk.rings{right:13px;top:254px;width:40px;height:40px;transform:rotate(6deg)}
   .trip{position:fixed;inset:0;width:100vw;height:100vh;z-index:100;display:none;background:#000;opacity:0;transition:opacity .5s;cursor:pointer;touch-action:none}
   .trip.show{display:block}
   .trip.vis{opacity:1}
@@ -145,6 +151,44 @@
       <div class="wl pp"><svg width="22" height="10" viewBox="0 0 22 10"><path d="M0 0v10l8-5zM12 0h3v10h-3zM18 0h3v10h-3z"/></svg></div>
       <div class="center" id="center"></div>
     </div>
+    <div class="stk gc" aria-hidden="true"><svg viewBox="0 0 100 100">
+      <defs><linearGradient id="toast" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c56b"/><stop offset="1" stop-color="#d9932f"/></linearGradient></defs>
+      <path d="M20 40 C10 38 10 18 24 16 C32 6 68 6 76 16 C90 18 90 38 80 40 L90 66 Q94 80 86 90 Q76 100 66 92 L44 94 Q36 102 28 94 Q12 92 12 80 Q6 70 12 62 Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>
+      <path d="M12 60 L88 60 Q92 66 88 70 Q92 80 86 82 Q86 94 79 90 Q74 99 68 89 Q62 92 58 88 L44 88 Q38 100 32 88 Q26 94 22 86 Q12 88 14 78 Q8 72 12 66 Z" fill="#ffb800" stroke="#7a3d0c" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 64 Q30 70 46 66" stroke="#ffe680" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M20 40 C10 38 10 18 24 16 C32 6 68 6 76 16 C90 18 90 38 80 40 L80 72 Q80 76 76 76 L24 76 Q20 76 20 72 Z" fill="url(#toast)" stroke="#7a3d0c" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M26 40 C18 38 18 24 28 22 C34 14 66 14 72 22 C82 24 82 38 74 40 L74 70 L26 70 Z" fill="#f7d58a" opacity=".55"/>
+      <g stroke="#a65a17" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M32 30 L52 66"/><path d="M48 26 L68 62"/></g>
+      
+      <path d="M22 30 C26 20 36 14 48 14 C38 20 30 26 26 36 Z" fill="#fff" opacity=".45"/>
+    </svg></div>
+    <div class="stk cac" aria-hidden="true"><svg viewBox="0 0 100 100">
+      <defs><linearGradient id="cacg" x1="0" x2="1"><stop offset="0" stop-color="#58c46a"/><stop offset="1" stop-color="#2c8a45"/></linearGradient></defs>
+      <g fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round">
+        <path d="M40 66 L40 20 Q40 8 50 8 Q60 8 60 20 L60 66 Z"/><path d="M40 52 L28 52 Q18 52 18 42 L18 30 Q18 24 24 24 Q30 24 30 30 L30 40 L40 40 Z"/><path d="M60 46 L72 46 Q82 46 82 36 L82 26 Q82 20 76 20 Q70 20 70 26 L70 34 L60 34 Z"/>
+        <path d="M30 64 L70 64 L64 94 L36 94 Z"/>
+      </g>
+      <g fill="url(#cacg)" stroke="#1d5a2c" stroke-width="2.5" stroke-linejoin="round">
+        <path d="M40 52 L28 52 Q18 52 18 42 L18 30 Q18 24 24 24 Q30 24 30 30 L30 40 L40 40 Z"/>
+        <path d="M60 46 L72 46 Q82 46 82 36 L82 26 Q82 20 76 20 Q70 20 70 26 L70 34 L60 34 Z"/>
+        <path d="M40 68 L40 20 Q40 8 50 8 Q60 8 60 20 L60 68 Z"/>
+      </g>
+      <g stroke="#1d5a2c" stroke-width="1.5" opacity=".55"><path d="M50 14 L50 64"/><path d="M45 16 L45 64"/><path d="M55 16 L55 64"/></g>
+      <g stroke="#fff" stroke-width="1.4" stroke-linecap="round"><path d="M38 30 l-3 -1"/><path d="M62 26 l3 -1"/><path d="M38 46 l-3 1"/><path d="M62 56 l3 1"/><path d="M24 32 l-3 0"/><path d="M76 28 l3 0"/></g>
+      <circle cx="50" cy="9" r="5" fill="#ff5fa8" stroke="#8a1f55" stroke-width="1.5"/><circle cx="50" cy="9" r="1.8" fill="#ffe14d"/>
+      <path d="M30 64 L70 64 L64 94 L36 94 Z" fill="#d9703a" stroke="#7a3410" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="27" y="62" width="46" height="9" rx="2" fill="#e8834a" stroke="#7a3410" stroke-width="2.5"/>
+      <path d="M44 16 C44 12 47 10 49 10" stroke="#fff" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>
+    </svg></div>
+    <div class="stk rings" aria-hidden="true"><svg viewBox="0 0 100 100">
+      <defs><clipPath id="rclip"><circle cx="50" cy="50" r="42"/></clipPath></defs>
+      <circle cx="50" cy="50" r="42" fill="#fff" stroke="#fff" stroke-width="12"/>
+      <circle cx="50" cy="50" r="42" fill="#2a63c9"/>
+      <g clip-path="url(#rclip)" fill="none" stroke="#e3202f" stroke-width="5.5">
+        <circle cx="-4" cy="8" r="7.5"/><circle cx="24" cy="8" r="7.5"/><circle cx="52" cy="8" r="7.5"/><circle cx="80" cy="8" r="7.5"/><circle cx="108" cy="8" r="7.5"/><circle cx="10" cy="28" r="7.5"/><circle cx="38" cy="28" r="7.5"/><circle cx="66" cy="28" r="7.5"/><circle cx="94" cy="28" r="7.5"/><circle cx="122" cy="28" r="7.5"/><circle cx="-4" cy="48" r="7.5"/><circle cx="24" cy="48" r="7.5"/><circle cx="52" cy="48" r="7.5"/><circle cx="80" cy="48" r="7.5"/><circle cx="108" cy="48" r="7.5"/><circle cx="10" cy="68" r="7.5"/><circle cx="38" cy="68" r="7.5"/><circle cx="66" cy="68" r="7.5"/><circle cx="94" cy="68" r="7.5"/><circle cx="122" cy="68" r="7.5"/><circle cx="-4" cy="88" r="7.5"/><circle cx="24" cy="88" r="7.5"/><circle cx="52" cy="88" r="7.5"/><circle cx="80" cy="88" r="7.5"/><circle cx="108" cy="88" r="7.5"/>
+      </g>
+      <circle cx="50" cy="50" r="42" fill="none" stroke="#173f8a" stroke-width="1.5"/>
+      <path d="M18 38 C22 24 34 14 50 12 C38 18 28 28 24 42 Z" fill="#fff" opacity=".4"/>
+    </svg></div>
     <button class="shroom" id="shroom" aria-label="Visualizer">
       <svg viewBox="0 0 100 100">
         <defs>

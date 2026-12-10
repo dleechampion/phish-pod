@@ -133,13 +133,23 @@
   }
   .dymo:after{content:"";position:absolute;inset:0;border-radius:2px;
     background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px);}
+  .shroom{
+    position:absolute;left:20px;bottom:16px;width:58px;height:58px;z-index:3;cursor:pointer;
+    transform:rotate(-12deg);filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.35));transition:transform .12s;
+    border:0;padding:0;background:none;
+  }
+  .shroom:active,.shroom.on{transform:rotate(-12deg) scale(.92)}
+  .shroom svg{display:block;width:100%;height:100%}
+  .viz{position:absolute;left:6px;top:6px;width:256px;height:196px;border-radius:3px;z-index:10;display:none;background:#000}
+  .viz.show{display:block;animation:vzin .25s ease-out}
+  @keyframes vzin{from{opacity:0}to{opacity:1}}
   .hint{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#7d8187;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif}
 </style>
 </head>
 <body>
 <div id="stage">
   <div class="ipod">
-    <div class="bezel"><div class="screen" id="screen"></div></div>
+    <div class="bezel"><div class="screen" id="screen"></div><canvas class="viz" id="viz"></canvas></div>
     <div class="wheel" id="wheel">
       <div class="wl m">MENU</div>
       <div class="wl p"><svg width="20" height="10" viewBox="0 0 20 10"><path d="M10 0v10L4 5zM16 0v10l-6-5zM2 0h2v10H2z"/></svg></div>
@@ -147,6 +157,23 @@
       <div class="wl pp"><svg width="22" height="10" viewBox="0 0 22 10"><path d="M0 0v10l8-5zM12 0h3v10h-3zM18 0h3v10h-3z"/></svg></div>
       <div class="center" id="center"></div>
     </div>
+    <button class="shroom" id="shroom" aria-label="Visualizer">
+      <svg viewBox="0 0 64 64">
+        <defs>
+          <radialGradient id="cap" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#ff5a4a"/><stop offset=".7" stop-color="#d81e24"/><stop offset="1" stop-color="#9c0f16"/></radialGradient>
+          <linearGradient id="stem" x1="0" x2="1"><stop offset="0" stop-color="#fff7e6"/><stop offset="1" stop-color="#e6d6b4"/></linearGradient>
+        </defs>
+        <g stroke="#fff" stroke-width="7" stroke-linejoin="round" fill="#fff">
+          <path d="M6 32 C6 14 18 5 32 5 C46 5 58 14 58 32 C58 36 54 37 46 37 L44 37 C45 44 46 52 42 57 C38 61 26 61 22 57 C18 52 19 44 20 37 L18 37 C10 37 6 36 6 32 Z"/>
+        </g>
+        <path d="M22 36 C20 44 19 52 23 56 C27 59 37 59 41 56 C45 52 44 44 42 36 Z" fill="url(#stem)" stroke="#a88f62" stroke-width="1.5"/>
+        <path d="M6 32 C6 14 18 5 32 5 C46 5 58 14 58 32 C58 36 54 37 46 37 L18 37 C10 37 6 36 6 32 Z" fill="url(#cap)" stroke="#7a0a10" stroke-width="1.5"/>
+        <g fill="#fff">
+          <ellipse cx="22" cy="17" rx="5" ry="4"/><ellipse cx="38" cy="13" rx="4" ry="3.2"/><ellipse cx="47" cy="25" rx="4.5" ry="3.6"/><ellipse cx="31" cy="26" rx="3.6" ry="3"/><ellipse cx="14" cy="29" rx="3" ry="2.5"/>
+        </g>
+        <path d="M14 14 C20 8 30 6 38 8" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </button>
     <div class="dymo">RIP Poster Nutbag</div>
   </div>
 </div>
@@ -552,6 +579,63 @@
     else if (k === 'ArrowLeft') prev();
     else return;
     e.preventDefault();
+  });
+
+  // ---------- mushroom visualizer ----------
+  const vz = document.getElementById('viz'), shroom = document.getElementById('shroom');
+  const vctx = vz.getContext('2d');
+  const NB = 20; const bars = new Array(NB).fill(0), peaks = new Array(NB).fill(0), pv = new Array(NB).fill(0);
+  let vizUntil = 0, vizRaf = 0, beat = 0, lastBeat = 0;
+  function sizeViz() { const d = window.devicePixelRatio || 1; vz.width = 256 * d; vz.height = 196 * d; vctx.setTransform(d, 0, 0, d, 0, 0); }
+  function vizFrame(ts) {
+    const W = 256, H = 196, top = 26, bottom = H - 26, ph = bottom - top;
+    const playing = !audio.paused && player.queue.length;
+    if (playing && ts - lastBeat > 380 + Math.random() * 260) { beat = 1; lastBeat = ts; }
+    beat *= 0.88;
+    vctx.fillStyle = '#000'; vctx.fillRect(0, 0, W, H);
+    // header
+    vctx.fillStyle = '#00e000'; vctx.font = 'bold 10px "Courier New",monospace';
+    const t = player.queue[player.i];
+    const txt = t ? `${player.i + 1}. PHISH - ${t.title.toUpperCase()}` : 'PHISH POD *** NO TRACK LOADED ***';
+    const tw = vctx.measureText(txt + '   ***   ').width;
+    const off = (ts / 25) % tw;
+    vctx.save(); vctx.beginPath(); vctx.rect(6, 4, W - 12, 14); vctx.clip();
+    vctx.fillText(txt + '   ***   ' + txt + '   ***   ', 8 - off, 14);
+    vctx.restore();
+    vctx.fillStyle = '#00e000';
+    vctx.fillText(t ? `${mmss(audio.currentTime)}` : '0:00', 8, H - 9);
+    const left = Math.max(0, Math.ceil((vizUntil - performance.now()) / 1000));
+    vctx.textAlign = 'right'; vctx.fillText(`VIS ${left}s`, W - 8, H - 9); vctx.textAlign = 'left';
+    // grid
+    vctx.strokeStyle = '#0b2a0b'; vctx.lineWidth = 1;
+    for (let y = top; y <= bottom; y += 8) { vctx.beginPath(); vctx.moveTo(6, y + .5); vctx.lineTo(W - 6, y + .5); vctx.stroke(); }
+    // bars
+    const gap = 3, bw = (W - 12 - gap * (NB - 1)) / NB;
+    const grad = vctx.createLinearGradient(0, bottom, 0, top);
+    grad.addColorStop(0, '#00c000'); grad.addColorStop(.55, '#d8e000'); grad.addColorStop(.8, '#ff9a00'); grad.addColorStop(1, '#ff2000');
+    for (let i = 0; i < NB; i++) {
+      const f = i / (NB - 1);
+      let target;
+      if (playing) {
+        const n = 0.5 + 0.25 * Math.sin(ts / (170 + i * 23) + i * 1.7) + 0.2 * Math.sin(ts / (90 + i * 11) + i * 0.6) + (Math.random() - .5) * 0.25;
+        target = Math.max(0.04, Math.min(1, n * (1 - f * 0.55) + beat * (0.55 - f * 0.4)));
+      } else target = 0.03 + 0.02 * Math.sin(ts / 400 + i);
+      bars[i] += (target - bars[i]) * (target > bars[i] ? 0.55 : 0.18);
+      if (bars[i] > peaks[i]) { peaks[i] = bars[i]; pv[i] = 0; } else { pv[i] += 0.0009; peaks[i] = Math.max(bars[i], peaks[i] - pv[i] * 16); }
+      const x = 6 + i * (bw + gap), h = bars[i] * ph;
+      vctx.fillStyle = grad;
+      for (let y = bottom; y > bottom - h; y -= 4) vctx.fillRect(x, y - 3, bw, 3);
+      vctx.fillStyle = '#e8e8e8'; vctx.fillRect(x, bottom - peaks[i] * ph - 3, bw, 2);
+    }
+    if (performance.now() < vizUntil) vizRaf = requestAnimationFrame(vizFrame);
+    else { vz.classList.remove('show'); shroom.classList.remove('on'); vizRaf = 0; }
+  }
+  shroom.addEventListener('click', e => {
+    e.stopPropagation(); wake(); click();
+    sizeViz();
+    vizUntil = performance.now() + 10000;
+    vz.classList.add('show'); shroom.classList.add('on');
+    if (!vizRaf) vizRaf = requestAnimationFrame(vizFrame);
   });
 
   // ---------- boot ----------

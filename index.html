@@ -122,9 +122,9 @@
   }
   .center.pressed{background:linear-gradient(180deg,#e9eaec,#dcdde0)}
   .dymo{
-    position:absolute;left:50%;bottom:8px;z-index:2;pointer-events:none;
-    transform:translateX(-50%) rotate(-1.1deg);
-    height:21px;padding:0 13px;display:flex;align-items:center;white-space:nowrap;
+    position:absolute;left:-6px;right:-6px;bottom:9px;pointer-events:none;
+    transform:rotate(-.6deg);
+    height:22px;padding:0 13px;display:flex;align-items:center;justify-content:center;white-space:nowrap;
     border-radius:1.5px 2px 2px 1.5px;
     background:
       linear-gradient(180deg,rgba(255,255,255,.32) 0%,rgba(255,255,255,.08) 22%,rgba(255,255,255,0) 40%,rgba(0,0,0,.06) 78%,rgba(0,0,0,.22) 100%),
@@ -142,11 +142,11 @@
     content:"";position:absolute;left:4px;right:30%;top:2px;height:3px;border-radius:2px;
     background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.4) 30%,rgba(255,255,255,.12) 80%,rgba(255,255,255,0));
   }
-  .dymo:after{ /* right end lifting off the case */
-    content:"";position:absolute;right:-1px;top:0;bottom:0;width:9px;border-radius:0 2px 2px 0;
-    background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.16) 60%,rgba(0,0,0,.12));
-    box-shadow:2px 1.5px 2px rgba(0,0,0,.18);
+  .dymo:after{ /* tape wrapping around both sides of the case */
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.18) 14px,rgba(0,0,0,0) 30px,rgba(0,0,0,0) calc(100% - 30px),rgba(0,0,0,.18) calc(100% - 14px),rgba(0,0,0,.5) 100%);
   }
+  .tapeclip{position:absolute;inset:0;border-radius:36px;overflow:hidden;pointer-events:none;z-index:2}
   .dymo i{
     font-style:normal;display:inline-block;position:relative;
     color:#fbe9ea;
@@ -197,7 +197,7 @@
         <path d="M14 14 C20 8 30 6 38 8" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
       </svg>
     </button>
-    <div class="dymo" aria-label="RIP Poster Nutbag"><i style="top:-0.18px;transform:rotate(-1.1deg);opacity:0.96">R</i><i style="top:-0.43px;transform:rotate(0.1deg);opacity:0.92">I</i><i style="top:-0.44px;transform:rotate(0.0deg);opacity:0.88">P</i><i class="sp"></i><i style="top:-0.07px;transform:rotate(-1.4deg);opacity:0.89">P</i><i style="top:-0.08px;transform:rotate(1.0deg);opacity:0.89">o</i><i style="top:-0.28px;transform:rotate(0.4deg);opacity:0.99">s</i><i style="top:0.08px;transform:rotate(-0.3deg);opacity:1.00">t</i><i style="top:-0.45px;transform:rotate(1.1deg);opacity:0.91">e</i><i style="top:-0.36px;transform:rotate(-1.2deg);opacity:0.92">r</i><i class="sp"></i><i style="top:0.32px;transform:rotate(-1.0deg);opacity:0.95">N</i><i style="top:0.14px;transform:rotate(-0.4deg);opacity:0.95">u</i><i style="top:-0.44px;transform:rotate(-1.4deg);opacity:0.90">t</i><i style="top:0.18px;transform:rotate(-0.2deg);opacity:0.92">b</i><i style="top:0.09px;transform:rotate(-0.1deg);opacity:0.92">a</i><i style="top:0.29px;transform:rotate(0.6deg);opacity:0.91">g</i></div>
+    <div class="tapeclip"><div class="dymo" aria-label="RIP Poster Nutbag"><i style="top:-0.18px;transform:rotate(-1.1deg);opacity:0.96">R</i><i style="top:-0.43px;transform:rotate(0.1deg);opacity:0.92">I</i><i style="top:-0.44px;transform:rotate(0.0deg);opacity:0.88">P</i><i class="sp"></i><i style="top:-0.07px;transform:rotate(-1.4deg);opacity:0.89">P</i><i style="top:-0.08px;transform:rotate(1.0deg);opacity:0.89">o</i><i style="top:-0.28px;transform:rotate(0.4deg);opacity:0.99">s</i><i style="top:0.08px;transform:rotate(-0.3deg);opacity:1.00">t</i><i style="top:-0.45px;transform:rotate(1.1deg);opacity:0.91">e</i><i style="top:-0.36px;transform:rotate(-1.2deg);opacity:0.92">r</i><i class="sp"></i><i style="top:0.32px;transform:rotate(-1.0deg);opacity:0.95">N</i><i style="top:0.14px;transform:rotate(-0.4deg);opacity:0.95">u</i><i style="top:-0.44px;transform:rotate(-1.4deg);opacity:0.90">t</i><i style="top:0.18px;transform:rotate(-0.2deg);opacity:0.92">b</i><i style="top:0.09px;transform:rotate(-0.1deg);opacity:0.92">a</i><i style="top:0.29px;transform:rotate(0.6deg);opacity:0.91">g</i></div></div>
   </div>
 </div>
 <div class="hint" id="hint">Spin the wheel to scroll · center to select · MENU to go back</div>

@@ -163,16 +163,16 @@
   }
   .shroom:active,.shroom.on{transform:rotate(-12deg) scale(.92)}
   .shroom svg{display:block;width:100%;height:100%}
-  .viz{position:absolute;left:6px;top:6px;width:256px;height:196px;border-radius:3px;z-index:10;display:none;background:#000}
-  .viz.show{display:block;animation:vzin .25s ease-out}
-  @keyframes vzin{from{opacity:0}to{opacity:1}}
+  .trip{position:fixed;inset:0;width:100vw;height:100vh;z-index:100;display:none;background:#000;opacity:0;transition:opacity .5s;cursor:pointer;touch-action:none}
+  .trip.show{display:block}
+  .trip.vis{opacity:1}
   .hint{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#7d8187;font:11px/1.4 -apple-system,Helvetica,Arial,sans-serif}
 </style>
 </head>
 <body>
 <div id="stage">
   <div class="ipod">
-    <div class="bezel"><div class="screen" id="screen"></div><canvas class="viz" id="viz"></canvas></div>
+    <div class="bezel"><div class="screen" id="screen"></div></div>
     <div class="wheel" id="wheel">
       <div class="wl m">MENU</div>
       <div class="wl p"><svg width="20" height="10" viewBox="0 0 20 10"><path d="M10 0v10L4 5zM16 0v10l-6-5zM2 0h2v10H2z"/></svg></div>
@@ -200,6 +200,7 @@
     <div class="tapeclip"><div class="dymo" aria-label="RIP Poster Nutbag"><i style="top:-0.18px;transform:rotate(-1.1deg);opacity:0.96">R</i><i style="top:-0.43px;transform:rotate(0.1deg);opacity:0.92">I</i><i style="top:-0.44px;transform:rotate(0.0deg);opacity:0.88">P</i><i class="sp"></i><i style="top:-0.07px;transform:rotate(-1.4deg);opacity:0.89">P</i><i style="top:-0.08px;transform:rotate(1.0deg);opacity:0.89">o</i><i style="top:-0.28px;transform:rotate(0.4deg);opacity:0.99">s</i><i style="top:0.08px;transform:rotate(-0.3deg);opacity:1.00">t</i><i style="top:-0.45px;transform:rotate(1.1deg);opacity:0.91">e</i><i style="top:-0.36px;transform:rotate(-1.2deg);opacity:0.92">r</i><i class="sp"></i><i style="top:0.32px;transform:rotate(-1.0deg);opacity:0.95">N</i><i style="top:0.14px;transform:rotate(-0.4deg);opacity:0.95">u</i><i style="top:-0.44px;transform:rotate(-1.4deg);opacity:0.90">t</i><i style="top:0.18px;transform:rotate(-0.2deg);opacity:0.92">b</i><i style="top:0.09px;transform:rotate(-0.1deg);opacity:0.92">a</i><i style="top:0.29px;transform:rotate(0.6deg);opacity:0.91">g</i></div></div>
   </div>
 </div>
+<canvas class="trip" id="trip"></canvas>
 <div class="hint" id="hint">Spin the wheel to scroll · center to select · MENU to go back</div>
 
 <script>
@@ -604,62 +605,106 @@
     e.preventDefault();
   });
 
-  // ---------- mushroom visualizer ----------
-  const vz = document.getElementById('viz'), shroom = document.getElementById('shroom');
-  const vctx = vz.getContext('2d');
-  const NB = 20; const bars = new Array(NB).fill(0), peaks = new Array(NB).fill(0), pv = new Array(NB).fill(0);
-  let vizUntil = 0, vizRaf = 0, beat = 0, lastBeat = 0;
-  function sizeViz() { const d = window.devicePixelRatio || 1; vz.width = 256 * d; vz.height = 196 * d; vctx.setTransform(d, 0, 0, d, 0, 0); }
-  function vizFrame(ts) {
-    const W = 256, H = 196, top = 26, bottom = H - 26, ph = bottom - top;
+  // ---------- mushroom easter egg: full-screen space tunnel ----------
+  const trip = document.getElementById('trip'), shroom = document.getElementById('shroom');
+  const tctx = trip.getContext('2d');
+  const buf = document.createElement('canvas'), bctx = buf.getContext('2d');
+  let tripUntil = 0, tripRaf = 0, tripStart = 0, tBeat = 0, tLastBeat = 0, W = 0, H = 0;
+  let stars = [];
+  function sizeTrip() {
+    const q = 0.6; // render below native res: faster on phones, and the softness suits the look
+    W = Math.max(200, Math.round(innerWidth * q)); H = Math.max(200, Math.round(innerHeight * q));
+    trip.width = buf.width = W; trip.height = buf.height = H;
+    tctx.fillStyle = '#000'; tctx.fillRect(0, 0, W, H);
+    stars = Array.from({ length: 90 }, () => newStar(true));
+  }
+  function newStar(any) {
+    return { a: Math.random() * Math.PI * 2, d: any ? Math.random() : 0.02, v: 0.004 + Math.random() * 0.01, h: Math.random() * 360 };
+  }
+  function tripFrame(now) {
+    const t = (now - tripStart) / 1000;
     const playing = !audio.paused && player.queue.length;
-    if (playing && ts - lastBeat > 380 + Math.random() * 260) { beat = 1; lastBeat = ts; }
-    beat *= 0.88;
-    vctx.fillStyle = '#000'; vctx.fillRect(0, 0, W, H);
-    // header
-    vctx.fillStyle = '#00e000'; vctx.font = 'bold 10px "Courier New",monospace';
-    const t = player.queue[player.i];
-    const txt = t ? `${player.i + 1}. PHISH - ${t.title.toUpperCase()}` : 'PHISH POD *** NO TRACK LOADED ***';
-    const tw = vctx.measureText(txt + '   ***   ').width;
-    const off = (ts / 25) % tw;
-    vctx.save(); vctx.beginPath(); vctx.rect(6, 4, W - 12, 14); vctx.clip();
-    vctx.fillText(txt + '   ***   ' + txt + '   ***   ', 8 - off, 14);
-    vctx.restore();
-    vctx.fillStyle = '#00e000';
-    vctx.fillText(t ? `${mmss(audio.currentTime)}` : '0:00', 8, H - 9);
-    const left = Math.max(0, Math.ceil((vizUntil - performance.now()) / 1000));
-    vctx.textAlign = 'right'; vctx.fillText(`VIS ${left}s`, W - 8, H - 9); vctx.textAlign = 'left';
-    // grid
-    vctx.strokeStyle = '#0b2a0b'; vctx.lineWidth = 1;
-    for (let y = top; y <= bottom; y += 8) { vctx.beginPath(); vctx.moveTo(6, y + .5); vctx.lineTo(W - 6, y + .5); vctx.stroke(); }
-    // bars
-    const gap = 3, bw = (W - 12 - gap * (NB - 1)) / NB;
-    const grad = vctx.createLinearGradient(0, bottom, 0, top);
-    grad.addColorStop(0, '#00c000'); grad.addColorStop(.55, '#d8e000'); grad.addColorStop(.8, '#ff9a00'); grad.addColorStop(1, '#ff2000');
-    for (let i = 0; i < NB; i++) {
-      const f = i / (NB - 1);
-      let target;
-      if (playing) {
-        const n = 0.5 + 0.25 * Math.sin(ts / (170 + i * 23) + i * 1.7) + 0.2 * Math.sin(ts / (90 + i * 11) + i * 0.6) + (Math.random() - .5) * 0.25;
-        target = Math.max(0.04, Math.min(1, n * (1 - f * 0.55) + beat * (0.55 - f * 0.4)));
-      } else target = 0.03 + 0.02 * Math.sin(ts / 400 + i);
-      bars[i] += (target - bars[i]) * (target > bars[i] ? 0.55 : 0.18);
-      if (bars[i] > peaks[i]) { peaks[i] = bars[i]; pv[i] = 0; } else { pv[i] += 0.0009; peaks[i] = Math.max(bars[i], peaks[i] - pv[i] * 16); }
-      const x = 6 + i * (bw + gap), h = bars[i] * ph;
-      vctx.fillStyle = grad;
-      for (let y = bottom; y > bottom - h; y -= 4) vctx.fillRect(x, y - 3, bw, 3);
-      vctx.fillStyle = '#e8e8e8'; vctx.fillRect(x, bottom - peaks[i] * ph - 3, bw, 2);
+    if (now - tLastBeat > (playing ? 420 : 700) + Math.random() * 240) { tBeat = 1; tLastBeat = now; }
+    tBeat *= 0.9;
+    const m = Math.min(W, H);
+    // the tunnel's vanishing point drifts, so it feels like flying through a curving tube
+    const cx = W / 2 + Math.sin(t * 0.7) * W * 0.09 + Math.sin(t * 1.9) * W * 0.02;
+    const cy = H / 2 + Math.cos(t * 0.53) * H * 0.08;
+
+    // feedback: copy last frame, zoom it toward the viewer, twist it
+    bctx.globalCompositeOperation = 'copy'; bctx.drawImage(trip, 0, 0);
+    tctx.globalCompositeOperation = 'source-over';
+    tctx.fillStyle = '#000'; tctx.fillRect(0, 0, W, H);
+    tctx.save();
+    tctx.globalAlpha = 0.955;
+    tctx.translate(cx, cy);
+    tctx.scale(1.05 + tBeat * 0.03, 1.05 + tBeat * 0.03);
+    tctx.rotate(0.018 + Math.sin(t * 0.4) * 0.014);
+    tctx.translate(-cx, -cy);
+    tctx.drawImage(buf, 0, 0);
+    tctx.restore();
+
+    tctx.globalCompositeOperation = 'lighter';
+    // new ring at the far end of the tunnel
+    const hue = (t * 70) % 360;
+    const sides = 5 + Math.floor((Math.sin(t * 0.33) + 1) * 2);
+    const r = m * (0.05 + tBeat * 0.05);
+    tctx.lineWidth = Math.max(1.5, m * 0.008);
+    for (let k = 0; k < 2; k++) {
+      tctx.strokeStyle = `hsla(${(hue + k * 160) % 360},100%,${50 + tBeat * 15}%,0.8)`;
+      tctx.beginPath();
+      for (let i = 0; i <= sides; i++) {
+        const a = i / sides * Math.PI * 2 + t * (k ? -1.3 : 0.9);
+        const rr = r * (k ? 0.6 : 1) * (1 + 0.25 * Math.sin(a * 3 + t * 4));
+        const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+        i ? tctx.lineTo(x, y) : tctx.moveTo(x, y);
+      }
+      tctx.stroke();
     }
-    if (performance.now() < vizUntil) vizRaf = requestAnimationFrame(vizFrame);
-    else { vz.classList.remove('show'); shroom.classList.remove('on'); vizRaf = 0; }
+    // spinning spiral arms of glowing dots
+    for (let i = 0; i < 8; i++) {
+      const a = t * 2.2 + i * Math.PI / 4;
+      const rr = m * (0.09 + 0.03 * Math.sin(t * 3 + i));
+      tctx.fillStyle = `hsla(${(hue + i * 45) % 360},100%,55%,0.7)`;
+      tctx.beginPath(); tctx.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, m * (0.006 + tBeat * 0.006), 0, 7); tctx.fill();
+    }
+    // starfield streaking past
+    const speed = 1 + tBeat * 2.5;
+    tctx.lineCap = 'round';
+    for (const st of stars) {
+      const d0 = st.d; st.d += st.v * speed * (0.5 + st.d * 3);
+      if (st.d > 1.3) Object.assign(st, newStar(false));
+      const R = Math.hypot(W, H) * 0.6;
+      const x0 = cx + Math.cos(st.a) * d0 * d0 * R, y0 = cy + Math.sin(st.a) * d0 * d0 * R;
+      const x1 = cx + Math.cos(st.a) * st.d * st.d * R, y1 = cy + Math.sin(st.a) * st.d * st.d * R;
+      tctx.strokeStyle = `hsla(${st.h},90%,70%,${Math.min(0.6, st.d)})`;
+      tctx.lineWidth = 0.5 + st.d * 2.2;
+      tctx.beginPath(); tctx.moveTo(x0, y0); tctx.lineTo(x1, y1); tctx.stroke();
+    }
+    // bright core
+    const g = tctx.createRadialGradient(cx, cy, 0, cx, cy, m * 0.07);
+    g.addColorStop(0, `hsla(${hue},100%,70%,${0.18 + tBeat * 0.25})`); g.addColorStop(1, 'hsla(0,0%,0%,0)');
+    tctx.fillStyle = g; tctx.fillRect(cx - m * 0.07, cy - m * 0.07, m * 0.14, m * 0.14);
+    tctx.globalCompositeOperation = 'source-over';
+
+    if (now < tripUntil) tripRaf = requestAnimationFrame(tripFrame);
+    else endTrip();
+  }
+  function endTrip() {
+    tripUntil = 0;
+    trip.classList.remove('vis'); shroom.classList.remove('on');
+    setTimeout(() => { if (!tripUntil) { trip.classList.remove('show'); cancelAnimationFrame(tripRaf); tripRaf = 0; } }, 500);
   }
   shroom.addEventListener('click', e => {
-    e.stopPropagation(); wake(); click();
-    sizeViz();
-    vizUntil = performance.now() + 10000;
-    vz.classList.add('show'); shroom.classList.add('on');
-    if (!vizRaf) vizRaf = requestAnimationFrame(vizFrame);
+    e.stopPropagation(); click();
+    sizeTrip();
+    tripStart = performance.now(); tripUntil = tripStart + 10000;
+    trip.classList.add('show'); requestAnimationFrame(() => trip.classList.add('vis'));
+    shroom.classList.add('on');
+    if (!tripRaf) tripRaf = requestAnimationFrame(tripFrame);
   });
+  trip.addEventListener('click', endTrip);   // tap anywhere to come back early
+  addEventListener('resize', () => { if (tripUntil) sizeTrip(); });
 
   // ---------- boot ----------
   const root = menu('Phish', rootItems()); root.root = true;
